@@ -1,0 +1,167 @@
+<!-- saas/saas/templates/signup.html -->
+
+
+    <form class="form-signin form-signup" role="form" id="subscription-signup-form">
+        <div class="page-card-body">
+
+            <!-- ==================== STEP 1 ==================== -->
+            <div id="step-1">
+                <div class="form-group">
+                    <label class="form-label" for="signup_first_name">First Name <span class="text-danger">*</span></label>
+                    <input type="text" id="signup_first_name" class="form-control" placeholder="John" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="signup_last_name">Last Name <span class="text-danger">*</span></label>
+                    <input type="text" id="signup_last_name" class="form-control" placeholder="Doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="signup_email">Email <span class="text-danger">*</span></label>
+                    <input type="email" id="signup_email" class="form-control" placeholder="example@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="signup_password">Password <span class="text-danger">*</span></label>
+                    <input type="password" id="signup_password" class="form-control" placeholder="Minimum 6 characters" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="signup_mobile">Mobile Number</label>
+                    <input type="text" id="signup_mobile" class="form-control" placeholder="+977-98XXXXXXXX">
+                </div>
+
+                <button type="button" id="next-btn" class="btn btn-primary btn-block btn-sm mt-3">
+                    Next → Choose Modules
+                </button>
+            </div>
+
+            <!-- ==================== STEP 2 ==================== -->
+            <div id="step-2" class="hide">
+                <div class="form-group">
+                    <label class="form-label">
+                        Select Modules for your 15-Day Free Trial
+                        <small class="text-muted d-block">(Hold Ctrl / Cmd to select multiple)</small>
+                    </label>
+                    <select id="signup_modules" class="form-control" multiple size="8" style="height: 260px;" required>
+                        <!-- Modules will be auto-loaded from database -->
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="button" id="back-btn" class="btn btn-secondary btn-sm flex-fill">
+                        ← Back
+                    </button>
+                    <button type="submit" id="signup-btn" class="btn btn-primary btn-sm flex-fill">
+                        Start 15-Day Free Trial
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="page-card-actions text-center mt-3">
+            <p class="small text-muted">
+                Already have an account? 
+                <a href="/login" class="blue">Login here</a>
+            </p>
+        </div>
+    </form>
+</div>
+
+<script>
+// ====================== FULL WORKING SIGNUP SCRIPT ======================
+document.addEventListener('DOMContentLoaded', function () {
+
+    // 1. Auto-load modules from database
+    frappe.call({
+        method: "saas.api.sign_up.get_modules",
+        callback: function (r) {
+            const select = document.getElementById('signup_modules');
+            if (r.message && Array.isArray(r.message)) {
+                r.message.forEach(function (mod) {
+                    let opt = document.createElement('option');
+                    opt.value = mod.name;
+                    opt.textContent = mod.name;
+                    select.appendChild(opt);
+                });
+            }
+        }
+    });
+
+    // 2. Step Navigation
+    document.getElementById('next-btn').addEventListener('click', function () {
+        const email = document.getElementById('signup_email').value.trim();
+        const password = document.getElementById('signup_password').value.trim();
+
+        if (!email || !password) {
+            frappe.msgprint({ title: 'Missing Fields', indicator: 'red', message: 'Email and Password are required' });
+            return;
+        }
+
+        document.getElementById('step-1').classList.add('hide');
+        document.getElementById('step-2').classList.remove('hide');
+    });
+
+    document.getElementById('back-btn').addEventListener('click', function () {
+        document.getElementById('step-2').classList.add('hide');
+        document.getElementById('step-1').classList.remove('hide');
+    });
+
+    // 3. Final Form Submit
+    document.getElementById('subscription-signup-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('signup-btn');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = 'Creating Account & Trial...';
+
+        const selectedModules = Array.from(document.getElementById('signup_modules').selectedOptions)
+            .map(opt => opt.value);
+
+        const data = {
+            first_name: document.getElementById('signup_first_name').value.trim(),
+            last_name: document.getElementById('signup_last_name').value.trim(),
+            email: document.getElementById('signup_email').value.trim(),
+            password: document.getElementById('signup_password').value,
+            phone: document.getElementById('signup_mobile').value.trim(),
+            modules: JSON.stringify(selectedModules)   // ← Fixed for Frappe v16 Pydantic
+        };
+
+        try {
+            const res = await frappe.call({
+                method: "saas.api.sign_up.register",
+                args: data,
+                freeze: true,
+                freeze_message: "Setting up your trial..."
+            });
+
+            if (res.message.success) {
+                frappe.msgprint({
+                    title: '🎉 Account Created!',
+                    indicator: 'green',
+                    message: `Welcome ${data.first_name}!<br>
+                              <b>Subscription ID:</b> ${res.message.subscription_name}<br>
+                              Trial ends on: <b>${res.message.trial_end_date}</b><br><br>
+                              Redirecting to login...`
+                });
+
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 2800);
+            }
+        } catch (err) {
+            console.error(err);
+            frappe.msgprint({
+                title: 'Registration Failed',
+                indicator: 'red',
+                message: err.message || err || "Something went wrong. Please try again."
+            });
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    });
+});
+</script>

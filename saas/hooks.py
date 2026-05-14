@@ -7,15 +7,18 @@ app_license = "mit"
 
 # Apps
 # ------------------
-signup_form_template = "saas/templates/signup.html"
-template_apps = ["saas", "frappe"]
+app_include_js = [
+    f"/assets/{app_name}/js/erp_licence/licence_notification.js",
+]
 
-scheduler_events = {
-    "daily": [
-        "saas.patches.subscription_status.erp_subscription.daily_update_subscription_status"
-    ]
-}
+web_include_js = [
+    f"/assets/{app_name}/js/erp_licence/licence_notification.js",
+]
 
 page_js = {
-    "point-of-sale": "public/js/pos_discount_amount.js"
+    "point-of-sale": f"{app_name}/public/js/pos_discount_amount.js"
 }
+
+on_session_creation = f"{app_name}.utils.erp_licence.licence_utils.check_licence_on_login"
+boot_session = f"{app_name}.utils.erp_licence.licence_utils.add_licence_info_to_boot"
+

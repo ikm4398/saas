@@ -1,0 +1,807 @@
+<!-- saas/www/login.html -->
+{% extends "templates/web.html" %}
+
+{% block title %}Sign In — Saathimart{% endblock %}
+
+{% block head_include %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@300;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Hide Frappe default chrome ── */
+body { background: #f0f4f8 !important; }
+.navbar, .web-footer, footer, .page-header { display: none !important; }
+.page-content-wrapper, .container, .row {
+  padding: 0 !important; margin: 0 !important;
+  max-width: 100% !important; width: 100% !important;
+}
+
+:root {
+  --blue:      #1565C0;
+  --blue-dark: #0D47A1;
+  --accent:    #2196F3;
+  --white:     #ffffff;
+  --gray-50:   #F8FAFC;
+  --gray-100:  #F1F5F9;
+  --gray-200:  #E2E8F0;
+  --gray-300:  #CBD5E1;
+  --gray-400:  #94A3B8;
+  --gray-500:  #64748B;
+  --gray-700:  #334155;
+  --gray-900:  #0F172A;
+  --red:       #EF4444;
+  --green:     #22C55E;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.sm-page {
+  display: flex;
+  min-height: 100vh;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* ═══ LEFT PANEL ═══ */
+.sm-left {
+  flex: 1 1 58%;
+  position: relative;
+  background: linear-gradient(140deg, var(--blue-dark) 0%, var(--blue) 55%, var(--accent) 100%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 52px 56px;
+}
+.sm-left::before {
+  content: ''; position: absolute;
+  width: 460px; height: 460px; border-radius: 50%;
+  background: rgba(255,255,255,.07);
+  top: -140px; right: -130px;
+}
+.sm-left::after {
+  content: ''; position: absolute;
+  width: 280px; height: 280px; border-radius: 50%;
+  background: rgba(255,255,255,.05);
+  bottom: 40px; left: -90px;
+}
+.sm-blob {
+  position: absolute; top: 0; left: 0;
+  width: 200px; height: 200px;
+  background: rgba(255,255,255,.06);
+  border-radius: 0 0 100% 0;
+}
+.sm-hero {
+  position: absolute; bottom: 0; right: 0;
+  height: 88%; max-width: 58%;
+  object-fit: contain; object-position: bottom right;
+  filter: drop-shadow(-10px 0 28px rgba(0,0,0,.28));
+  z-index: 2;
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+.sm-copy {
+  position: relative; z-index: 3; max-width: 350px;
+  animation: rise .8s ease both;
+}
+@keyframes rise {
+  from { opacity:0; transform:translateY(28px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.sm-logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+.sm-logo-icon {
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,.18); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.sm-logo-icon svg { width: 22px; height: 22px; }
+.sm-logo-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px; font-weight: 700; color: var(--white);
+}
+.sm-logo-name span { color: rgba(255,255,255,.5); font-weight: 300; }
+.sm-headline {
+  font-family: 'Sora', sans-serif;
+  font-size: clamp(30px, 3.8vw, 48px);
+  font-weight: 700; color: var(--white);
+  line-height: 1.12; margin-bottom: 18px;
+}
+.sm-sub-text {
+  font-size: 14.5px; color: rgba(255,255,255,.72);
+  line-height: 1.65;
+  border-top: 1px solid rgba(255,255,255,.18);
+  padding-top: 16px;
+}
+.sm-pills { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+.sm-pill {
+  padding: 5px 15px; border-radius: 100px;
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.2);
+  color: var(--white); font-size: 12px; font-weight: 600; letter-spacing: .3px;
+  backdrop-filter: blur(8px);
+}
+
+/* ═══ RIGHT PANEL ═══ */
+.sm-right {
+  flex: 0 0 440px;
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  padding: 48px 40px;
+  box-shadow: -6px 0 40px rgba(0,0,0,.07);
+  animation: slideIn .6s .15s ease both;
+  overflow-y: auto;
+}
+@keyframes slideIn {
+  from { opacity:0; transform:translateX(20px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+.sm-panel { width: 100%; max-width: 340px; }
+
+.sm-panel-logo { display: flex; align-items: center; gap: 9px; margin-bottom: 28px; }
+.sm-panel-icon {
+  width: 34px; height: 34px; background: var(--blue); border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+}
+.sm-panel-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; }
+.sm-panel-name {
+  font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: var(--blue);
+}
+.sm-panel h2 {
+  font-size: 24px; font-weight: 800; color: var(--gray-900);
+  letter-spacing: -.5px; margin: 0 0 6px;
+}
+.sm-panel-lead { font-size: 13.5px; color: var(--gray-500); margin-bottom: 28px; }
+
+/* Fields */
+.sm-field { margin-bottom: 16px; }
+.sm-field label {
+  display: block; font-size: 12.5px; font-weight: 600;
+  color: var(--gray-700); margin-bottom: 6px; letter-spacing: .1px;
+}
+.sm-wrap { position: relative; }
+.sm-ico {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 15px; height: 15px;
+  stroke: var(--gray-400); fill: none; stroke-width: 2; pointer-events: none;
+}
+.sm-input {
+  width: 100%; padding: 11px 36px 11px 38px;
+  border: 1.5px solid var(--gray-300); border-radius: 8px;
+  font-family: inherit; font-size: 14px; color: var(--gray-900);
+  background: var(--gray-50); outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.sm-input:focus {
+  border-color: var(--blue); background: var(--white);
+  box-shadow: 0 0 0 3px rgba(21,101,192,.12);
+}
+.sm-input.error { border-color: var(--red); }
+.sm-eye {
+  position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--gray-400); padding: 2px; display: flex; align-items: center;
+}
+.sm-eye:hover { color: var(--blue); }
+
+/* Options row */
+.sm-opts {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 4px 0 22px; font-size: 12.5px;
+}
+.sm-opts label {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--gray-700); cursor: pointer; font-weight: 500;
+}
+.sm-opts input[type=checkbox] { accent-color: var(--blue); }
+.sm-opts a { color: var(--blue); font-weight: 600; text-decoration: none; }
+.sm-opts a:hover { text-decoration: underline; }
+
+/* Submit button */
+.sm-submit {
+  width: 100%; padding: 12px;
+  background: linear-gradient(135deg, var(--blue), var(--accent));
+  color: var(--white); border: none; border-radius: 8px;
+  font-family: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; letter-spacing: .1px;
+  box-shadow: 0 8px 28px rgba(21,101,192,.28);
+  transition: transform .15s, box-shadow .15s, opacity .2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.sm-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 36px rgba(21,101,192,.35); }
+.sm-submit:active { transform: translateY(0); }
+.sm-submit:disabled { opacity: .65; cursor: not-allowed; transform: none !important; }
+
+/* Spinner */
+.sm-spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Alert messages */
+.sm-alert {
+  margin-top: 14px; padding: 10px 14px;
+  border-radius: 8px; font-size: 13px; font-weight: 500;
+  display: none; line-height: 1.5;
+}
+.sm-alert.error {
+  background: #FEF2F2; border: 1px solid #FECACA; color: var(--red);
+}
+.sm-alert.success {
+  background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D;
+}
+.sm-alert.info {
+  background: #EFF6FF; border: 1px solid #BFDBFE; color: var(--blue);
+}
+
+/* Divider */
+.sm-divider {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11.5px; color: var(--gray-400); font-weight: 600;
+  margin: 22px 0; text-transform: uppercase; letter-spacing: .5px;
+}
+.sm-divider::before, .sm-divider::after {
+  content:''; flex:1; height:1px; background: var(--gray-200);
+}
+
+/* ── Social login buttons ── */
+.sm-social-list { display: flex; flex-direction: column; gap: 10px; }
+.sm-social-btn {
+  width: 100%; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  border: 1.5px solid var(--gray-200); border-radius: 8px;
+  background: var(--white); cursor: pointer;
+  font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--gray-700);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  text-decoration: none;
+}
+.sm-social-btn:hover {
+  border-color: var(--blue); background: var(--gray-50);
+  box-shadow: 0 2px 10px rgba(21,101,192,.1);
+  color: var(--blue);
+}
+.sm-social-btn img { width: 18px; height: 18px; object-fit: contain; }
+.sm-social-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ── LDAP button ── */
+.sm-ldap-btn {
+  width: 100%; padding: 10px 14px; margin-top: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  border: 1.5px solid var(--gray-200); border-radius: 8px;
+  background: var(--white); cursor: pointer;
+  font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--gray-700);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.sm-ldap-btn:hover {
+  border-color: var(--blue-dark); background: var(--gray-50);
+  color: var(--blue-dark);
+}
+
+/* ── OTP / 2FA section ── */
+#sm-otp-section { display: none; }
+.sm-otp-note { font-size: 13px; color: var(--gray-500); margin-bottom: 14px; line-height: 1.6; }
+.sm-back-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12.5px; font-weight: 600; color: var(--blue);
+  cursor: pointer; border: none; background: none; padding: 0;
+  margin-bottom: 16px; font-family: inherit;
+}
+.sm-back-link:hover { text-decoration: underline; }
+.sm-back-link svg { width: 13px; height: 13px; }
+
+/* ── Send OTP button style ── */
+.sm-otp-btn {
+  background: var(--gray-100); color: var(--gray-700);
+  border: 1.5px solid var(--gray-200); border-radius: 8px;
+  padding: 10px 14px; font-family: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; width: 100%; margin-bottom: 14px;
+  transition: background .2s, border-color .2s;
+}
+.sm-otp-btn:hover { background: var(--gray-200); border-color: var(--gray-300); }
+
+/* Signup / footer */
+.sm-signup-note { text-align: center; font-size: 13px; color: var(--gray-500); }
+.sm-signup-note a { color: var(--blue); font-weight: 700; text-decoration: none; }
+.sm-signup-note a:hover { text-decoration: underline; }
+.sm-foot {
+  margin-top: 28px; font-size: 11.5px; color: var(--gray-500);
+  text-align: center; line-height: 1.7;
+}
+.sm-foot a { color: var(--blue); font-weight: 600; text-decoration: none; }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .sm-left { display: none; }
+  .sm-right { flex: 1; padding: 36px 24px; }
+}
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="sm-page">
+
+  <!-- ═══ LEFT: BRAND PANEL ═══ -->
+  <div class="sm-left">
+    <div class="sm-blob"></div>
+    <img
+      class="sm-hero"
+      src="/assets/saas/images/Screenshot 2026-04-17 102951.png"
+      alt="Saathimart delivery associate"
+      onerror="this.style.display='none'"
+    >
+    <div class="sm-copy">
+      <div class="sm-logo-row">
+        <div class="sm-logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.61L23 6H6"/>
+          </svg>
+        </div>
+        <div class="sm-logo-name">Saathi<span>mart</span></div>
+      </div>
+      <div class="sm-headline">Bigger.<br>Smarter.<br>Stronger.</div>
+      <p class="sm-sub-text">
+        Building Nepal's <strong style="color:#fff">Retail Future</strong><br>
+        — online &amp; in-store, delivered fast.
+      </p>
+      <div class="sm-pills">
+        <span class="sm-pill">Online Shopping</span>
+        <span class="sm-pill">In-Store</span>
+        <span class="sm-pill">Fast Delivery</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT: LOGIN PANEL ═══ -->
+  <div class="sm-right">
+    <div class="sm-panel">
+
+      <div class="sm-panel-logo">
+        <div class="sm-panel-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39A2 2 0 009.66 16h9.72a2 2 0 001.99-1.61L23 6H6"/>
+          </svg>
+        </div>
+        <div class="sm-panel-name">Saathimart</div>
+      </div>
+
+      <h2>Welcome back</h2>
+      <p class="sm-panel-lead">Sign in to your account to continue</p>
+
+      <!-- ── STANDARD LOGIN SECTION ── -->
+      <div id="sm-login-section">
+
+        <div class="sm-field">
+          <label for="sm-usr">Email / Username</label>
+          <div class="sm-wrap">
+            <svg class="sm-ico" viewBox="0 0 24 24">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <input type="text" id="sm-usr" class="sm-input"
+              placeholder="you@example.com"
+              autocomplete="username" tabindex="1">
+          </div>
+        </div>
+
+        <div class="sm-field" id="sm-pwd-field">
+          <label for="sm-pwd">Password</label>
+          <div class="sm-wrap">
+            <svg class="sm-ico" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0110 0v4"/>
+            </svg>
+            <input type="password" id="sm-pwd" class="sm-input"
+              placeholder="••••••••"
+              autocomplete="current-password" tabindex="2">
+            <button type="button" class="sm-eye" onclick="smToggle()" aria-label="Show/hide password">
+              <svg id="sm-eye-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sm-opts">
+          <label><input type="checkbox" id="sm-remember"> Remember me</label>
+          <a href="#forgot" tabindex="5">Forgot password?</a>
+        </div>
+
+        <button id="sm-btn" class="sm-submit" onclick="smLogin()" tabindex="4">
+          <span id="sm-btn-text">Sign In</span>
+          <div class="sm-spinner" id="sm-spinner"></div>
+        </button>
+
+        <div class="sm-alert error" id="sm-error"></div>
+        <div class="sm-alert success" id="sm-success"></div>
+        <div class="sm-alert info" id="sm-info"></div>
+      </div>
+
+      <!-- ── OTP / 2FA SECTION ── -->
+      <div id="sm-otp-section">
+        <button class="sm-back-link" onclick="smShowLoginSection()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Back to login
+        </button>
+        <p class="sm-otp-note" id="sm-otp-note">
+          A verification code has been sent to your registered email/phone.
+        </p>
+        <button class="sm-otp-btn" id="sm-send-otp-btn" onclick="smSendOtp()" style="display:none">
+          Send OTP
+        </button>
+        <div class="sm-field">
+          <label for="sm-otp">Verification Code</label>
+          <div class="sm-wrap">
+            <svg class="sm-ico" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0110 0v4"/>
+            </svg>
+            <input type="text" id="sm-otp" class="sm-input"
+              placeholder="Enter 6-digit code"
+              autocomplete="one-time-code" tabindex="1"
+              style="letter-spacing: 4px; text-align: center; font-weight: 700; font-size: 18px;">
+          </div>
+        </div>
+        <button id="sm-otp-submit-btn" class="sm-submit" onclick="smVerifyOtp()">
+          <span id="sm-otp-btn-text">Verify &amp; Sign In</span>
+          <div class="sm-spinner" id="sm-otp-spinner"></div>
+        </button>
+        <div class="sm-alert error" id="sm-otp-error"></div>
+      </div>
+
+      <!-- ── SOCIAL LOGIN ── -->
+      {#
+        `oauth_login` is injected by login.py (our Python controller).
+        It mirrors what Frappe's own login controller provides.
+        Only rendered when social login providers are configured.
+      #}
+      {%- if oauth_login -%}
+      <div class="sm-divider">or continue with</div>
+      <div class="sm-social-list" id="sm-social-list">
+        {%- for provider_name, provider in oauth_login.items() -%}
+        <a
+          href="/api/method/frappe.integrations.oauth2_logins.login_via_{{ provider_name | lower | replace(' ','_') }}"
+          class="sm-social-btn"
+          id="sm-social-{{ provider_name | lower | replace(' ','_') }}"
+        >
+          {%- if provider.icon -%}
+            <img src="{{ provider.icon }}" alt="{{ provider_name }}">
+          {%- else -%}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          {%- endif -%}
+          {{ provider.display_name or provider_name }}
+        </a>
+        {%- endfor -%}
+      </div>
+      {%- endif -%}
+
+      {#
+        LDAP — Frappe exposes `ldap_settings` in the login context when
+        LDAP is configured. We check for it here.
+      #}
+      {%- if ldap_settings and ldap_settings.enabled -%}
+      <div class="sm-divider">or</div>
+      <button class="sm-ldap-btn" onclick="window.location.href='/ldap-login'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/>
+          <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/>
+          <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>
+        </svg>
+        Sign in with LDAP
+      </button>
+      {%- endif -%}
+
+      <!-- ── SIGNUP LINK (respects disable_signup flag) ── -->
+      {%- if not disable_signup -%}
+      <div class="sm-divider">or</div>
+      <div class="sm-signup-note">
+        No account? <a href="#signup">Create one free</a>
+      </div>
+      {%- endif -%}
+
+      <div class="sm-foot">
+        &copy; {{ frappe.utils.nowdate()[:4] }} Saathimart &nbsp;&middot;&nbsp;
+        <a href="#">Terms</a> &nbsp;&middot;&nbsp; <a href="#">Privacy</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────────────────────
+var _smLoginData = {};   // store partial login info for 2FA flow
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DOMContentLoaded: wire up Enter key + check for ?redirect-to param messages
+// ─────────────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function () {
+  ['sm-usr', 'sm-pwd'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') smLogin();
+    });
+  });
+  document.getElementById('sm-otp').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') smVerifyOtp();
+  });
+
+  // If Frappe redirected back with ?redirect-to after OAuth, honour it
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('msg') === 'logged_in') {
+    window.location.href = params.get('redirect-to') || '/app';
+    return;
+  }
+
+  smHandleHash();
+  window.addEventListener('hashchange', smHandleHash);
+});
+
+function smHandleHash() {
+  var search = window.location.search || '';
+  if (window.location.hash === '#forgot') {
+    window.location.href = '/update-password' + search;
+  } else if (window.location.hash === '#signup') {
+    window.location.href = '/signup' + search;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Toggle password visibility
+// ─────────────────────────────────────────────────────────────────────────────
+function smToggle() {
+  var inp = document.getElementById('sm-pwd');
+  var svg = document.getElementById('sm-eye-svg');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    inp.type = 'password';
+    svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Section visibility helpers
+// ─────────────────────────────────────────────────────────────────────────────
+function smShowLoginSection() {
+  document.getElementById('sm-otp-section').style.display = 'none';
+  document.getElementById('sm-login-section').style.display = '';
+}
+
+function smShowOtpSection(note, showSendBtn) {
+  document.getElementById('sm-login-section').style.display = 'none';
+  document.getElementById('sm-otp-section').style.display = '';
+  if (note) document.getElementById('sm-otp-note').textContent = note;
+  document.getElementById('sm-send-otp-btn').style.display = showSendBtn ? '' : 'none';
+  document.getElementById('sm-otp').value = '';
+  document.getElementById('sm-otp').focus();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Alert helpers
+// ─────────────────────────────────────────────────────────────────────────────
+function smHideAlerts() {
+  ['sm-error','sm-success','sm-info'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.style.display = 'none'; el.textContent = ''; }
+  });
+}
+function smShowAlert(type, msg) {
+  smHideAlerts();
+  var el = document.getElementById('sm-' + type);
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+}
+function smShowOtpAlert(type, msg) {
+  var el = document.getElementById('sm-otp-error');
+  if (!el) return;
+  el.className = 'sm-alert ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Button state helpers
+// ─────────────────────────────────────────────────────────────────────────────
+function smSetLoading(loading) {
+  var btn = document.getElementById('sm-btn');
+  var spinner = document.getElementById('sm-spinner');
+  var btnText = document.getElementById('sm-btn-text');
+  btn.disabled = loading;
+  spinner.style.display = loading ? 'block' : 'none';
+  btnText.textContent = loading ? 'Signing in…' : 'Sign In';
+}
+function smSetOtpLoading(loading) {
+  var btn = document.getElementById('sm-otp-submit-btn');
+  var spinner = document.getElementById('sm-otp-spinner');
+  var btnText = document.getElementById('sm-otp-btn-text');
+  btn.disabled = loading;
+  spinner.style.display = loading ? 'block' : 'none';
+  btnText.textContent = loading ? 'Verifying…' : 'Verify & Sign In';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main login — mirrors Frappe's default login.js logic exactly
+// ─────────────────────────────────────────────────────────────────────────────
+function smLogin() {
+  var usr = document.getElementById('sm-usr').value.trim();
+  var pwd = document.getElementById('sm-pwd').value;
+
+  smHideAlerts();
+  document.getElementById('sm-usr').classList.remove('error');
+  document.getElementById('sm-pwd').classList.remove('error');
+
+  if (!usr || !pwd) {
+    smShowAlert('error', 'Please enter your email/username and password.');
+    return;
+  }
+
+  smSetLoading(true);
+
+  // Use Frappe's standard login cmd — identical to default login page
+  fetch('/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-Frappe-CSRF-Token': 'fetch'
+    },
+    body: new URLSearchParams({ cmd: 'login', usr: usr, pwd: pwd })
+  })
+  .then(function(res) {
+    // Frappe returns 200 on success, 401/403 on failure
+    return res.json().then(function(data) {
+      return { status: res.status, data: data };
+    });
+  })
+  .then(function(result) {
+    var data = result.data;
+    var status = result.status;
+
+    if (data.message === 'Logged In' || data.home_page) {
+      // ── Standard successful login ──
+      var params = new URLSearchParams(window.location.search);
+      var next = params.get('redirect-to') || data.home_page || '/app';
+      window.location.href = next;
+
+    } else if (data.message === 'verification' || data.verification) {
+      // ── Email/OTP 2FA required ──
+      _smLoginData = { usr: usr };
+      smSetLoading(false);
+      smShowOtpSection(
+        'A verification code has been sent to your registered email address. Please enter it below.',
+        false
+      );
+
+    } else if (data.message === 'totp_required' || (data.exc_type && data.exc_type.includes('TwoFactor'))) {
+      // ── TOTP 2FA required (authenticator app) ──
+      _smLoginData = { usr: usr, tmp_id: data.tmp_id };
+      smSetLoading(false);
+      smShowOtpSection(
+        'Enter the 6-digit code from your authenticator app.',
+        false
+      );
+
+    } else if (data.message === 'send_otp' || (data.exc_type && data.exc_type.includes('SendOTP'))) {
+      // ── OTP-via-SMS method; user must request it first ──
+      _smLoginData = { usr: usr };
+      smSetLoading(false);
+      smShowOtpSection(
+        'Click "Send OTP" to receive a one-time code on your registered phone/email.',
+        true
+      );
+
+    } else if (status === 401 || status === 403) {
+      smShowAlert('error', data.message || 'Invalid credentials. Please check your email and password.');
+      document.getElementById('sm-usr').classList.add('error');
+      document.getElementById('sm-pwd').classList.add('error');
+      smSetLoading(false);
+
+    } else {
+      smShowAlert('error', data.message || 'Login failed. Please try again.');
+      smSetLoading(false);
+    }
+  })
+  .catch(function() {
+    smShowAlert('error', 'Invalid credentials. Please check your email and password.');
+    document.getElementById('sm-usr').classList.add('error');
+    document.getElementById('sm-pwd').classList.add('error');
+    smSetLoading(false);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Send OTP (for SMS/email OTP flow)
+// ─────────────────────────────────────────────────────────────────────────────
+function smSendOtp() {
+  var btn = document.getElementById('sm-send-otp-btn');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+
+  frappe_call('frappe.core.doctype.user.user.send_token_via_sms', {
+    tmp_id: _smLoginData.tmp_id || '',
+    mobile: ''
+  }).then(function() {
+    btn.textContent = 'Resend OTP';
+    btn.disabled = false;
+    document.getElementById('sm-otp-note').textContent =
+      'OTP sent! Enter the code you received.';
+  }).catch(function() {
+    btn.textContent = 'Resend OTP';
+    btn.disabled = false;
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Verify OTP / TOTP — mirrors Frappe's verify_token call
+// ─────────────────────────────────────────────────────────────────────────────
+function smVerifyOtp() {
+  var otp = document.getElementById('sm-otp').value.trim().replace(/\s/g,'');
+  document.getElementById('sm-otp-error').style.display = 'none';
+
+  if (!otp || otp.length < 4) {
+    smShowOtpAlert('error', 'Please enter the verification code.');
+    return;
+  }
+
+  smSetOtpLoading(true);
+
+  fetch('/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-Frappe-CSRF-Token': 'fetch'
+    },
+    body: new URLSearchParams({
+      cmd: 'login',
+      usr: _smLoginData.usr || '',
+      pwd: '',
+      otp: otp,
+      tmp_id: _smLoginData.tmp_id || ''
+    })
+  })
+  .then(function(res) { return res.json().then(function(d) { return {status: res.status, data: d}; }); })
+  .then(function(result) {
+    var data = result.data;
+    if (data.message === 'Logged In' || data.home_page) {
+      var params = new URLSearchParams(window.location.search);
+      var next = params.get('redirect-to') || data.home_page || '/app';
+      window.location.href = next;
+    } else {
+      smSetOtpLoading(false);
+      smShowOtpAlert('error', data.message || 'Invalid code. Please try again.');
+    }
+  })
+  .catch(function() {
+    smSetOtpLoading(false);
+    smShowOtpAlert('error', 'Verification failed. Please try again.');
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Small helper to call frappe methods (used for send_token)
+// ─────────────────────────────────────────────────────────────────────────────
+function frappe_call(method, args) {
+  return fetch('/api/method/' + method, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Frappe-CSRF-Token': frappe && frappe.csrf_token ? frappe.csrf_token : 'fetch'
+    },
+    body: JSON.stringify(args)
+  }).then(function(r) { return r.json(); });
+}
+</script>
+{% endblock %}
