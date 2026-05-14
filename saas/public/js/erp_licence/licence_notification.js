@@ -1,7 +1,7 @@
 frappe.provide("frappe.licence");
 
-frappe.after_ajax(() => {
-    const licence = frappe.boot.erp_licence;
+$(document).ready(() => {
+    const licence = frappe.boot?.erp_licence;
     if (!licence) return;
 
     if (!licence.valid) {
